@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en" data-accent="teal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1024">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Calculate exact chronological age, live time units, next-birthday countdown, life milestones, and age differences locally in your browser.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>Age Calculator</title>
+  <script>
+    (function(){
+      var mq=window.matchMedia('(prefers-color-scheme: light)');
+      function urlTheme(){var m=location.search.match(/[?&]theme=(dark|light)(?:&|$)/);return m?m[1]:null}
+      function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='light'||v==='system'?v:'dark'}catch(e){return 'dark'}}
+      function apply(){
+        var u=urlTheme(),c=choice(),t=u||(c==='system'?(mq.matches?'light':'dark'):c),d=document.documentElement;
+        d.setAttribute('data-theme',t);d.style.colorScheme=t;
+        var m=document.querySelector('meta[name="theme-color"]'),bg=getComputedStyle(d).getPropertyValue('--canvas').trim();
+        if(m&&bg)m.setAttribute('content',bg);
+      }
+      apply();
+      if(mq.addEventListener)mq.addEventListener('change',apply);
+      window.addEventListener('storage',function(e){if(e.key==='onyx.theme.v1')apply()});
+      document.addEventListener('DOMContentLoaded',apply);
+      window.__onyxTheme=apply;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="onyx.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 22h14"></path>
+              <path d="M5 2h14"></path>
+              <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+              <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+            </svg>
+          </span>
+          <span class="brand-name">Age Calculator</span>
+        </div>
+
+        <nav class="topbar-tabs" role="tablist" aria-label="Calculator mode">
+          <button
+            type="button"
+            class="tab-btn is-active"
+            id="tab-age"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-age"
+            data-tab="age"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Age</span>
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            id="tab-compare"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-compare"
+            tabindex="-1"
+            data-tab="compare"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Compare</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="primary-btn" id="btn-copy">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy result</span>
+        </button>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Switch theme" title="Switch theme">
+          <svg class="icon-sun" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== AGE TAB ==================== -->
+    <div id="panel-age" class="tab-panel" role="tabpanel" aria-labelledby="tab-age">
+      <section class="page-head" aria-labelledby="main-heading">
+        <div class="page-head-row">
+          <h1 id="main-heading" class="onyx-h1" tabindex="-1">Age calculator</h1>
+
+          <form class="picker-controls" id="age-form" novalidate>
+            <div class="input-group">
+              <div class="field">
+                <label for="dob-input" class="field-label">Date of birth</label>
+                <input
+                  type="text"
+                  id="dob-input"
+                  name="dob"
+                  class="onyx-input date-input"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="YYYY-MM-DD"
+                  autocomplete="bday"
+                  spellcheck="false"
+                >
+              </div>
+
+              <div class="field">
+                <label for="asof-input" class="field-label">As of</label>
+                <input
+                  type="text"
+                  id="asof-input"
+                  name="asof"
+                  class="onyx-input date-input"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="YYYY-MM-DD"
+                  spellcheck="false"
+                >
+              </div>
+
+              <div class="field" id="birthtime-field" hidden>
+                <label for="birthtime-input" class="field-label">Birth time (24h)</label>
+                <input
+                  type="text"
+                  id="birthtime-input"
+                  name="time"
+                  class="onyx-input time-input"
+                  inputmode="numeric"
+                  maxlength="5"
+                  placeholder="HH:MM"
+                  spellcheck="false"
+                >
+              </div>
+            </div>
+
+            <div class="quick-chips" role="group" aria-label="Date options">
+              <button type="button" class="chip-btn" id="btn-today">Today</button>
+              <button type="button" class="chip-btn" id="btn-toggle-time" aria-pressed="false">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>Birth time</span>
+              </button>
+            </div>
+          </form>
+        </div>
+        <p class="validation-error" id="age-error" role="alert" hidden></p>
+      </section>
+
+      <!-- Hero Headline Card -->
+      <section class="card hero-card" aria-labelledby="hero-dob-heading">
+        <div class="hero-top">
+          <div class="hero-identity">
+            <div class="hero-title-row">
+              <h2 id="hero-dob-heading" class="onyx-h1">9 September 1998</h2>
+              <span class="tier-badge" id="born-weekday-badge">Born Wednesday</span>
+              <span class="status-badge" id="birthday-today-badge" hidden>Birthday today</span>
+              <span class="measure-badge" id="leap-baby-badge" hidden>Leap-day birthday</span>
+            </div>
+            <p class="hero-fact" id="hero-summary">28 years, 3 months, 5 days old as of Monday, 14 December 2026</p>
+          </div>
+
+          <div class="hero-figure-block">
+            <div class="onyx-hero hero-years" id="hero-years">28</div>
+            <div class="hero-sub" id="hero-months-days">years · 3 months, 5 days</div>
+          </div>
+        </div>
+
+        <div class="meter-block">
+          <div class="meter-labels">
+            <span class="meter-end" id="meter-prev-label">Last birthday · 2026-09-09</span>
+            <span class="meter-current" id="meter-center-label">269 days until turning 29</span>
+            <span class="meter-end" id="meter-next-label">Next birthday · 2027-09-09</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="year-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26" aria-label="Progress toward next birthday">
+            <div class="progress-fill" id="year-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <span class="hero-meta" id="hero-meta">7 leap days lived · Day 252 of 365</span>
+          <div class="hero-footer-actions">
+            <span class="hero-meta hero-meta-right" id="hero-live-status">Live clock</span>
+            <button type="button" class="secondary-btn" id="btn-open-card">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <circle cx="9" cy="9" r="2"></circle>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+              </svg>
+              <span>Share card</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Score Cards -->
+      <section class="score-grid" aria-label="Age totals">
+        <article class="card score-card">
+          <div class="score-head">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span class="onyx-label">Total days lived</span>
+          </div>
+          <div class="score-figure">
+            <strong class="onyx-stat" id="stat-days">-</strong>
+            <span class="score-unit">days</span>
+          </div>
+          <div class="score-sub" id="stat-days-sub">-</div>
+        </article>
+
+        <article class="card score-card">
+          <div class="score-head">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span class="onyx-label">Total hours lived</span>
+          </div>
+          <div class="score-figure">
+            <strong class="onyx-stat" id="stat-hours">-</strong>
+            <span class="score-unit">hours</span>
+          </div>
+          <div class="score-sub" id="stat-hours-sub">-</div>
+        </article>
+
+        <article class="card score-card">
+          <div class="score-head">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"></path>
+              <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"></path>
+              <path d="M2 21h20"></path>
+              <path d="M7 8v3"></path>
+              <path d="M12 8v3"></path>
+              <path d="M17 8v3"></path>
+              <path d="M7 4h.01"></path>
+              <path d="M12 4h.01"></path>
+              <path d="M17 4h.01"></path>
+            </svg>
+            <span class="onyx-label">Next birthday</span>
+          </div>
+          <div class="score-figure">
+            <strong class="onyx-stat" id="stat-next-days">-</strong>
+            <span class="score-unit" id="stat-next-unit">days</span>
+          </div>
+          <div class="score-sub" id="stat-next-sub">-</div>
+        </article>
+      </section>
+
+      <!-- Lower Two-Column Grid -->
+      <div class="two-col-grid">
+        <section class="card" aria-labelledby="milestones-heading">
+          <div class="card-head">
+            <h2 id="milestones-heading" class="onyx-h2">Milestones</h2>
+            <span class="card-head-stat" id="milestones-stat">10 dates</span>
+          </div>
+          <ol class="data-list" id="milestones-list" role="list"></ol>
+        </section>
+
+        <section class="card" aria-labelledby="upcoming-heading">
+          <div class="card-head">
+            <h2 id="upcoming-heading" class="onyx-h2">Upcoming birthdays</h2>
+            <span class="card-head-stat" id="upcoming-stat">Next 10 years</span>
+          </div>
+          <ol class="data-list" id="upcoming-list" role="list"></ol>
+        </section>
+      </div>
+
+      <!-- Fun Statistics Two-Column Grid -->
+      <div class="two-col-grid">
+        <section class="card" aria-labelledby="estimates-heading">
+          <div class="card-head">
+            <h2 id="estimates-heading" class="onyx-h2">Life estimates</h2>
+            <span class="card-head-stat">Age-bracketed · UN WPP 2026</span>
+          </div>
+
+          <div class="estimates-grid">
+            <div class="estimate-tile">
+              <div class="score-head">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                </svg>
+                <span class="onyx-label">Approx. heartbeats</span>
+              </div>
+              <div class="estimate-value" id="stat-heartbeats">-</div>
+              <div class="estimate-sub" id="stat-heartbeats-sub">Assumes ~72 bpm</div>
+            </div>
+
+            <div class="estimate-tile">
+              <div class="score-head">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"></path>
+                  <path d="M9.6 4.6A2 2 0 1 1 11 8H2"></path>
+                  <path d="M12.6 19.4A2 2 0 1 0 14 16H2"></path>
+                </svg>
+                <span class="onyx-label">Approx. breaths</span>
+              </div>
+              <div class="estimate-value" id="stat-breaths">-</div>
+              <div class="estimate-sub" id="stat-breaths-sub">Assumes ~16 breaths/min</div>
+            </div>
+
+            <div class="estimate-tile estimate-tile-wide">
+              <div class="estimate-top-row">
+                <div class="score-head">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 22h14"></path>
+                    <path d="M5 2h14"></path>
+                    <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path>
+                    <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path>
+                  </svg>
+                  <span class="onyx-label">World life expectancy (73.8y)</span>
+                </div>
+                <strong class="estimate-pct" id="stat-lifespan-pct">-</strong>
+              </div>
+              <div class="progress-track progress-track-sm" role="progressbar" id="lifespan-progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Percentage of world average life expectancy completed">
+                <div class="progress-fill" id="lifespan-progress-fill"></div>
+              </div>
+              <div class="estimate-sub" id="stat-lifespan-sub">-</div>
+            </div>
+
+            <div class="estimate-tile estimate-tile-wide">
+              <div class="estimate-top-row">
+                <div class="score-head">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  <span class="onyx-label">Generation</span>
+                </div>
+                <span class="row-date" id="stat-gen-range">-</span>
+              </div>
+              <div class="estimate-value estimate-value-text" id="stat-gen-name">-</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="planets-heading">
+          <div class="card-head">
+            <h2 id="planets-heading" class="onyx-h2">Age on other planets</h2>
+            <span class="card-head-stat">NASA orbital periods</span>
+          </div>
+          <div class="planet-list-header" aria-hidden="true">
+            <span class="onyx-label">Planet</span>
+            <span class="onyx-label">Next birthday</span>
+            <span class="onyx-label planet-col-right">Your age</span>
+          </div>
+          <ol class="data-list" id="planets-list" role="list"></ol>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== COMPARE TAB ==================== -->
+    <div id="panel-compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <section class="page-head" aria-labelledby="compare-heading">
+        <div class="page-head-row">
+          <h1 id="compare-heading" class="onyx-h1" tabindex="-1">Compare ages</h1>
+
+          <form class="picker-controls" id="compare-form" novalidate>
+            <div class="input-group">
+              <div class="field">
+                <label for="cmp-a-input" class="field-label">Person A</label>
+                <input
+                  type="text"
+                  id="cmp-a-input"
+                  name="dobA"
+                  class="onyx-input date-input"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="YYYY-MM-DD"
+                  spellcheck="false"
+                >
+              </div>
+
+              <div class="field">
+                <label for="cmp-b-input" class="field-label">Person B</label>
+                <input
+                  type="text"
+                  id="cmp-b-input"
+                  name="dobB"
+                  class="onyx-input date-input"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="YYYY-MM-DD"
+                  spellcheck="false"
+                >
+              </div>
+            </div>
+
+            <div class="quick-chips">
+              <button type="button" class="chip-btn" id="btn-swap-compare">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m16 3 4 4-4 4"></path>
+                  <path d="M20 7H4"></path>
+                  <path d="m8 21-4-4 4-4"></path>
+                  <path d="M4 17h16"></path>
+                </svg>
+                <span>Swap</span>
+              </button>
+            </div>
+          </form>
+        </div>
+        <p class="validation-error" id="compare-error" role="alert" hidden></p>
+      </section>
+
+      <section class="card hero-card" aria-labelledby="compare-result-heading">
+        <div class="hero-top">
+          <div class="hero-identity">
+            <div class="hero-title-row">
+              <h2 id="compare-result-heading" class="onyx-h1">4 years, 6 months, 12 days</h2>
+              <span class="tier-badge" id="compare-older-badge">Person A is older</span>
+            </div>
+            <p class="hero-fact" id="compare-summary">-</p>
+          </div>
+
+          <div class="hero-figure-block">
+            <div class="onyx-hero hero-years" id="compare-hero-num">4</div>
+            <div class="hero-sub" id="compare-hero-sub">years · 6 months, 12 days apart</div>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <span class="hero-meta" id="compare-double-meta">-</span>
+        </div>
+      </section>
+
+      <section class="score-grid" aria-label="Comparison figures">
+        <article class="card score-card">
+          <div class="score-head">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+            <span class="onyx-label">Total days apart</span>
+          </div>
+          <div class="score-figure">
+            <strong class="onyx-stat" id="cmp-stat-days">-</strong>
+            <span class="score-unit">days</span>
+          </div>
+          <div class="score-sub" id="cmp-stat-days-sub">-</div>
+        </article>
+
+        <article class="card score-card">
+          <div class="score-head">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="onyx-label">Person A today</span>
+          </div>
+          <div class="score-figure">
+            <strong class="onyx-stat" id="cmp-stat-a">-</strong>
+            <span class="score-unit">years</span>
+          </div>
+          <div class="score-sub" id="cmp-stat-a-sub">-</div>
+        </article>
+
+        <article class="card score-card">
+          <div class="score-head">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span class="onyx-label">Person B today</span>
+          </div>
+          <div class="score-figure">
+            <strong class="onyx-stat" id="cmp-stat-b">-</strong>
+            <span class="score-unit">years</span>
+          </div>
+          <div class="score-sub" id="cmp-stat-b-sub">-</div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Local only · no telemetry, no outbound requests (Geist font via Google Fonts)</span>
+      <span>&copy; <span id="footer-year">2026</span> Naimul Nashid. All rights reserved.</span>
+    </div>
+  </footer>
+
+  <dialog id="share-dialog" class="onyx-dialog" aria-labelledby="share-dialog-title">
+    <div class="dialog-head">
+      <h2 id="share-dialog-title" class="onyx-h2">Share photo card</h2>
+      <button type="button" class="icon-btn" id="btn-close-card" aria-label="Close dialog" title="Close">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="card-preview-stage">
+        <canvas id="share-card-canvas" class="share-card-canvas"></canvas>
+      </div>
+
+      <div class="card-controls">
+        <div class="control-group">
+          <label for="card-name-input" class="onyx-label">Name (optional)</label>
+          <input
+            type="text"
+            id="card-name-input"
+            class="onyx-input card-name-input"
+            maxlength="36"
+            placeholder="Your name"
+            autocomplete="name"
+          >
+        </div>
+
+        <div class="control-group">
+          <span class="onyx-label">Format</span>
+          <div class="control-chips" id="card-format-group" role="group" aria-label="Card format">
+            <button type="button" class="chip-btn is-active" data-format="square" aria-pressed="true">Square (1:1)</button>
+            <button type="button" class="chip-btn" data-format="landscape" aria-pressed="false">Wide (16:9)</button>
+            <button type="button" class="chip-btn" data-format="story" aria-pressed="false">Story (9:16)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="onyx-label">Card theme</span>
+          <div class="control-chips" id="card-theme-group" role="group" aria-label="Card theme">
+            <button type="button" class="chip-btn is-active" data-card-theme="dark" aria-pressed="true">Dark</button>
+            <button type="button" class="chip-btn" data-card-theme="light" aria-pressed="false">Light</button>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" class="secondary-btn" id="btn-card-copy">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy image</span>
+          </button>
+          <button type="button" class="secondary-btn" id="btn-card-download">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download PNG</span>
+          </button>
+          <button type="button" class="primary-btn" id="btn-card-share">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Share</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Verify required static files exist
+        run: |
+          for f in index.html onyx.css styles.css age.js app.js card.js icon.svg favicon.ico; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done
+      - name: Run age calculation engine tests
+        run: |
+          node --harmony-temporal -e "
+            import('./age.js').then(({parseISODate, calculateAge, compareAges}) => {
+              const asOf = parseISODate('2026-12-14');
+              const r = calculateAge(parseISODate('1998-09-09'), asOf);
+              if (r.years !== 28 || r.months !== 3 || r.days !== 5 || r.totalDays !== 10323) {
+                throw new Error('Unexpected age calculation');
+              }
+              if (r.milestones.length !== 10 || r.upcomingBirthdays.length !== 10 || r.planets.length !== 7) {
+                throw new Error('Unexpected list lengths');
+              }
+              const leap = calculateAge(parseISODate('2000-02-29'), parseISODate('2026-02-28'));
+              if (!leap.isBirthdayToday || leap.turningAge !== 26) {
+                throw new Error('Unexpected leap-day observed birthday handling');
+              }
+              const cmp = compareAges(parseISODate('1995-05-10'), parseISODate('1999-11-22'), asOf);
+              if (cmp.totalDaysApart !== 1657 || cmp.doubleAgeISO !== '2004-06-05') {
+                throw new Error('Unexpected age comparison');
+              }
+              console.log('All age.js checks passed.');
+            });
+          "
