@@ -200,44 +200,139 @@ function formatTimeDigits(raw) {
   return `${digits.slice(0, 2)}:${digits.slice(2)}`;
 }
 
+function sanitizeSegmentedDate(raw, caretPos) {
+  // If user is editing an existing hyphenated date (e.g. 1998-1-09), preserve segments & caret
+  if (raw.includes('-')) {
+    const parts = raw.split('-').slice(0, 3);
+    const maxLens = [4, 2, 2];
+    let newCaret = caretPos;
+    let cursor = 0;
+    const cleanedParts = parts.map((part, idx) => {
+      const digits = part.replace(/\D/g, '').slice(0, maxLens[idx]);
+      const partStart = cursor;
+      const partEnd = partStart + part.length;
+      if (caretPos > partStart && caretPos <= partEnd) {
+        const beforeCaret = part.slice(0, caretPos - partStart).replace(/\D/g, '');
+        const clampedOffset = Math.min(beforeCaret.length, maxLens[idx]);
+        newCaret = cleanedPartsLen(parts, maxLens, idx) + clampedOffset;
+      }
+      cursor = partEnd + 1;
+      return digits;
+    });
+    const value = cleanedParts.join('-');
+    // Recalculate caret safely within bounds
+    return { value, caret: Math.min(Math.max(0, newCaret), value.length) };
+  }
+  const value = formatDateDigits(raw);
+  return { value, caret: value.length };
+}
+
+function cleanedPartsLen(parts, maxLens, uptoIdx) {
+  let len = 0;
+  for (let i = 0; i < uptoIdx; i++) {
+    len += parts[i].replace(/\D/g, '').slice(0, maxLens[i]).length + 1; // +1 for separator
+  }
+  return len;
+}
+
+function sanitizeSegmentedTime(raw, caretPos) {
+  if (raw.includes(':')) {
+    const parts = raw.split(':').slice(0, 2);
+    const maxLens = [2, 2];
+    let newCaret = caretPos;
+    let cursor = 0;
+    const cleanedParts = parts.map((part, idx) => {
+      const digits = part.replace(/\D/g, '').slice(0, maxLens[idx]);
+      const partStart = cursor;
+      const partEnd = partStart + part.length;
+      if (caretPos > partStart && caretPos <= partEnd) {
+        const beforeCaret = part.slice(0, caretPos - partStart).replace(/\D/g, '');
+        const clampedOffset = Math.min(beforeCaret.length, maxLens[idx]);
+        newCaret = cleanedPartsLen(parts, maxLens, idx) + clampedOffset;
+      }
+      cursor = partEnd + 1;
+      return digits;
+    });
+    const value = cleanedParts.join(':');
+    return { value, caret: Math.min(Math.max(0, newCaret), value.length) };
+  }
+  const value = formatTimeDigits(raw);
+  return { value, caret: value.length };
+}
+
 function wireIsoDateInput(input, onChange) {
   input.addEventListener('input', () => {
-    const formatted = formatDateDigits(input.value);
-    if (input.value !== formatted) {
-      input.value = formatted;
+    const pos = input.selectionStart ?? input.value.length;
+    const { value, caret } = sanitizeSegmentedDate(input.value, pos);
+    if (input.value !== value) {
+      input.value = value;
+      input.setSelectionRange(caret, caret);
     }
     onChange();
   });
 
+  input.addEventListener('blur', () => {
+    const parts = input.value.split('-');
+    if (parts.length === 3 && parts[0].length === 4 && parts[1].length >= 1 && parts[2].length >= 1) {
+      const padded = `${parts[0]}-${parts[1].padStart(2, '0')}-${parts[2].padStart(2, '0')}`;
+      if (input.value !== padded) {
+        input.value = padded;
+        onChange();
+      }
+    }
+  });
+
   input.addEventListener('click', () => {
-    if (input.value.length !== 10) return;
+    if (input.selectionStart !== input.selectionEnd) return;
+    const parts = input.value.split('-');
+    if (parts.length !== 3) return;
     const pos = input.selectionStart ?? 0;
-    if (pos <= 4) {
-      input.setSelectionRange(0, 4);
-    } else if (pos <= 7) {
-      input.setSelectionRange(5, 7);
+    const p0End = parts[0].length;
+    const p1Start = p0End + 1;
+    const p1End = p1Start + parts[1].length;
+    const p2Start = p1End + 1;
+    if (pos <= p0End) {
+      input.setSelectionRange(0, p0End);
+    } else if (pos <= p1End) {
+      input.setSelectionRange(p1Start, p1End);
     } else {
-      input.setSelectionRange(8, 10);
+      input.setSelectionRange(p2Start, input.value.length);
     }
   });
 }
 
 function wireTimeInput(input, onChange) {
   input.addEventListener('input', () => {
-    const formatted = formatTimeDigits(input.value);
-    if (input.value !== formatted) {
-      input.value = formatted;
+    const pos = input.selectionStart ?? input.value.length;
+    const { value, caret } = sanitizeSegmentedTime(input.value, pos);
+    if (input.value !== value) {
+      input.value = value;
+      input.setSelectionRange(caret, caret);
     }
     onChange();
   });
 
+  input.addEventListener('blur', () => {
+    const parts = input.value.split(':');
+    if (parts.length === 2 && parts[0].length >= 1 && parts[1].length >= 1) {
+      const padded = `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}`;
+      if (input.value !== padded) {
+        input.value = padded;
+        onChange();
+      }
+    }
+  });
+
   input.addEventListener('click', () => {
-    if (input.value.length !== 5) return;
+    if (input.selectionStart !== input.selectionEnd) return;
+    const parts = input.value.split(':');
+    if (parts.length !== 2) return;
     const pos = input.selectionStart ?? 0;
-    if (pos <= 2) {
-      input.setSelectionRange(0, 2);
+    const p0End = parts[0].length;
+    if (pos <= p0End) {
+      input.setSelectionRange(0, p0End);
     } else {
-      input.setSelectionRange(3, 5);
+      input.setSelectionRange(p0End + 1, input.value.length);
     }
   });
 }
