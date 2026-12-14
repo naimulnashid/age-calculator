@@ -3,6 +3,7 @@
 [![CI](https://github.com/naimulnashid/age-calculator/actions/workflows/ci.yml/badge.svg)](https://github.com/naimulnashid/age-calculator/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/naimulnashid/age-calculator)](https://github.com/naimulnashid/age-calculator/releases/latest)
 [![MIT license](https://img.shields.io/github/license/naimulnashid/age-calculator)](LICENSE)
+[![Website](https://img.shields.io/badge/website-live-00756a)](https://age-calculator-19z.pages.dev)
 
 A fast, local-only chronological age calculator built on location-agnostic `Temporal` calendar math. Enter any date of birth to inspect exact years, months, days, live time units, round-number life milestones, age-bracketed heartbeats and breaths, planetary ages, two-person age differences, and generate a shareable social photo card.
 
