@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e6e6ea">
   <meta name="description" content="Calculate exact chronological age, live time units, next-birthday countdown, life milestones, and age differences locally in your browser.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -13,7 +13,7 @@
     (function(){
       var mq=window.matchMedia('(prefers-color-scheme: light)');
       function urlTheme(){var m=location.search.match(/[?&]theme=(dark|light)(?:&|$)/);return m?m[1]:null}
-      function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='light'||v==='system'?v:'dark'}catch(e){return 'dark'}}
+      function choice(){try{var v=localStorage.getItem('onyx.theme.v1');return v==='dark'||v==='system'?v:'light'}catch(e){return 'light'}}
       function apply(){
         var u=urlTheme(),c=choice(),t=u||(c==='system'?(mq.matches?'light':'dark'):c),d=document.documentElement;
         d.setAttribute('data-theme',t);d.style.colorScheme=t;
@@ -59,6 +59,8 @@
             role="tab"
             aria-selected="true"
             aria-controls="panel-age"
+            aria-label="Age"
+            title="Age"
             data-tab="age"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
@@ -74,6 +76,8 @@
             role="tab"
             aria-selected="false"
             aria-controls="panel-compare"
+            aria-label="Compare"
+            title="Compare"
             tabindex="-1"
             data-tab="compare"
           >
@@ -89,7 +93,7 @@
       </div>
 
       <div class="topbar-actions">
-        <button type="button" class="primary-btn" id="btn-copy">
+        <button type="button" class="primary-btn" id="btn-copy" aria-label="Copy result" title="Copy result">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
             <rect x="9" y="9" width="13" height="13" rx="2"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>

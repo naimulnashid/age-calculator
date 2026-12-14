@@ -1004,41 +1004,81 @@ h1:focus {
 }
 
 @media (max-width: 640px) {
+  .mobile-hide {
+    display: none;
+  }
+
+  /* Single-line minimalist top bar: Brand + icon-only Tabs, Copy, Theme */
+  .topbar {
+    min-height: 54px;
+  }
+
   .topbar-inner {
-    gap: var(--space-2) var(--space-3);
+    flex-wrap: nowrap;
+    gap: var(--space-2);
     padding-block: var(--space-2);
   }
 
   .topbar-left {
-    gap: var(--space-2) var(--space-3);
-    flex: 1 1 100%;
-    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    min-width: 0;
   }
 
-  .topbar-actions {
-    width: 100%;
-    justify-content: flex-end;
+  .brand {
     gap: var(--space-2);
   }
 
-  .topbar-actions .primary-btn {
-    flex: 1;
-    min-block-size: 42px;
+  .brand-mark {
+    width: 30px;
+    height: 30px;
   }
 
+  .brand-name {
+    font-size: var(--fs-small);
+  }
+
+  .topbar-tabs {
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+  }
+
+  .tab-btn {
+    width: 36px;
+    min-block-size: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .tab-btn span,
+  #btn-copy span,
+  .topbar-sep {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: var(--space-1);
+    flex-shrink: 0;
+  }
+
+  .topbar-actions .primary-btn,
   .topbar-actions .icon-btn {
-    width: 42px;
-    min-block-size: 42px;
+    width: 36px;
+    min-block-size: 36px;
+    padding: 0;
   }
 
-  .tab-btn,
   .chip-btn,
   .secondary-btn {
-    min-block-size: 42px;
+    min-block-size: 40px;
   }
 
   .main-content {
     padding-block: var(--space-4) var(--space-6);
+  }
+
+  .tab-panel {
+    gap: var(--space-4);
   }
 
   .page-head-row {
@@ -1046,11 +1086,15 @@ h1:focus {
     gap: var(--space-3);
   }
 
+  .page-head .onyx-h1 {
+    font-size: var(--fs-h2);
+  }
+
   .picker-controls {
     width: 100%;
     flex-direction: column;
     align-items: stretch;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .input-group {
@@ -1063,7 +1107,7 @@ h1:focus {
   .date-input,
   .time-input {
     width: 100%;
-    min-block-size: 44px;
+    min-block-size: 42px;
   }
 
   #birthtime-field {
@@ -1084,13 +1128,14 @@ h1:focus {
   }
 
   .card-head {
-    gap: var(--space-1) var(--space-3);
+    gap: var(--space-1) var(--space-2);
     margin-bottom: var(--space-3);
   }
 
+  /* Simplified Hero Card */
   .hero-top {
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
     margin-bottom: var(--space-4);
   }
 
@@ -1101,7 +1146,15 @@ h1:focus {
 
   .hero-title-row {
     gap: var(--space-2);
-    margin-bottom: var(--space-2);
+    margin-bottom: 0;
+  }
+
+  .hero-title-row .onyx-h1 {
+    font-size: var(--fs-h2);
+  }
+
+  #panel-age .hero-fact {
+    display: none;
   }
 
   .hero-figure-block {
@@ -1109,31 +1162,29 @@ h1:focus {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3);
+    gap: var(--space-1) var(--space-3);
   }
 
   .hero-years {
     font-size: clamp(3.2rem, 13vw, var(--fs-hero));
   }
 
-  .score-figure .onyx-stat {
-    font-size: clamp(2.1rem, 9vw, var(--fs-stat));
+  .meter-block {
+    margin-bottom: var(--space-3);
+  }
+
+  .meter-end {
+    display: none;
   }
 
   .meter-labels {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
-  }
-
-  .meter-current {
-    order: -1;
+    margin-bottom: var(--space-2);
   }
 
   .hero-footer {
     flex-direction: column;
     align-items: stretch;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
   .hero-footer-actions {
@@ -1141,9 +1192,41 @@ h1:focus {
     width: 100%;
   }
 
+  /* Compact 2-up + 1-wide Score Grid on Age tab */
+  #panel-age .score-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  #panel-age .score-grid .score-card:nth-child(2) {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .score-card {
+    padding: var(--space-3);
+  }
+
+  .score-figure {
+    gap: var(--space-1);
+  }
+
+  .score-figure .onyx-stat {
+    font-size: clamp(1.55rem, 6.8vw, var(--fs-stat));
+  }
+
+  .score-sub {
+    font-size: var(--fs-caption);
+  }
+
+  /* Tighter Lists */
+  .data-list {
+    gap: 6px;
+  }
+
   .list-row-btn {
-    min-block-size: 44px;
-    padding: var(--space-2) var(--space-3);
+    min-block-size: 40px;
+    padding: 6px var(--space-3);
     gap: var(--space-2);
   }
 
@@ -1151,33 +1234,40 @@ h1:focus {
     min-width: 0;
   }
 
+  /* Compact 2-up Heartbeats & Breaths */
   .estimates-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
   }
 
   .estimate-tile {
     padding: var(--space-3);
+    gap: var(--space-1);
+  }
+
+  .estimate-value {
+    font-size: var(--fs-h2);
+  }
+
+  /* Single-line Planet Rows */
+  .planet-orbit {
+    display: none;
   }
 
   .planet-list-header {
-    grid-template-columns: minmax(0, 1fr) 114px 72px;
-    gap: var(--space-2);
+    grid-template-columns: minmax(72px, 1fr) 104px 66px;
+    gap: 6px;
     padding: 0 var(--space-2) var(--space-2);
   }
 
   .planet-list-header .onyx-label {
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
   }
 
   .planet-row-btn {
-    grid-template-columns: minmax(0, 1fr) 114px 72px;
-    padding: var(--space-2);
-  }
-
-  .planet-name-group {
-    flex-direction: column;
-    gap: 0;
-    line-height: 1.25;
+    grid-template-columns: minmax(72px, 1fr) 104px 66px;
+    gap: 6px;
+    padding: 6px var(--space-2);
   }
 
   .onyx-dialog {
@@ -1209,7 +1299,7 @@ h1:focus {
 
   .dialog-actions button {
     flex: 1 1 auto;
-    min-block-size: 42px;
+    min-block-size: 40px;
   }
 
   .footer-inner {

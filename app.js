@@ -161,14 +161,14 @@ async function copyText(text, toastMessage) {
    Onyx Theme Toggle
    ========================================================================== */
 function updateThemeButton() {
-  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
   const next = current === 'dark' ? 'light' : 'dark';
   btnTheme.setAttribute('aria-label', `Switch to ${next} theme`);
   btnTheme.setAttribute('title', `Switch to ${next} theme`);
 }
 
 function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const current = document.documentElement.getAttribute('data-theme') || 'light';
   const next = current === 'dark' ? 'light' : 'dark';
   try {
     localStorage.setItem('onyx.theme.v1', next);
@@ -569,10 +569,10 @@ function formatCompactBig(n) {
 
 function renderFunStats(result) {
   statHeartbeats.textContent = formatCompactBig(result.heartbeats);
-  statHeartbeatsSub.textContent = `${result.heartbeats.toLocaleString()} beats · avg ${result.heartbeatAvgBpm.toFixed(1)} bpm`;
+  statHeartbeatsSub.innerHTML = `<span class="mobile-hide">${result.heartbeats.toLocaleString()} beats · </span>avg ${result.heartbeatAvgBpm.toFixed(1)} bpm`;
 
   statBreaths.textContent = formatCompactBig(result.breaths);
-  statBreathsSub.textContent = `${result.breaths.toLocaleString()} breaths · avg ${result.breathAvgPerMin.toFixed(1)}/min`;
+  statBreathsSub.innerHTML = `<span class="mobile-hide">${result.breaths.toLocaleString()} breaths · </span>avg ${result.breathAvgPerMin.toFixed(1)}/min`;
 
   const clampedPct = Math.min(100, Math.max(0, result.lifespanPct));
   statLifespanPct.textContent = `${result.lifespanPct.toFixed(1)}%`;
@@ -647,9 +647,9 @@ function updateLiveTimer(shouldTick) {
     const hb = integrateAgeBracketedCount(sec, HEARTBEAT_BRACKETS);
     const br = integrateAgeBracketedCount(sec, BREATH_BRACKETS);
     statHeartbeats.textContent = formatCompactBig(hb.total);
-    statHeartbeatsSub.textContent = `${hb.total.toLocaleString()} beats · avg ${hb.weightedAvgPerMin.toFixed(1)} bpm`;
+    statHeartbeatsSub.innerHTML = `<span class="mobile-hide">${hb.total.toLocaleString()} beats · </span>avg ${hb.weightedAvgPerMin.toFixed(1)} bpm`;
     statBreaths.textContent = formatCompactBig(br.total);
-    statBreathsSub.textContent = `${br.total.toLocaleString()} breaths · avg ${br.weightedAvgPerMin.toFixed(1)}/min`;
+    statBreathsSub.innerHTML = `<span class="mobile-hide">${br.total.toLocaleString()} breaths · </span>avg ${br.weightedAvgPerMin.toFixed(1)}/min`;
   }, 1000);
 }
 
@@ -804,7 +804,7 @@ function setCardThemeSelection(nextTheme) {
 function openShareDialog() {
   if (!lastAgeResult) return;
   cardDirty = false;
-  const pageTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const pageTheme = document.documentElement.getAttribute('data-theme') || 'light';
   setCardThemeSelection(pageTheme);
   updateShareCardPreview();
   if (typeof shareDialog.showModal === 'function') {
