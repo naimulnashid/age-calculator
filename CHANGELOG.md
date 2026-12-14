@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Optimized responsive smartphone layout for FHD+ (`1080×2400`, `360–412px` CSS width) screens with `width=device-width, initial-scale=1`, touch-friendly `42–44px` controls, stacked cards and milestone rows, and mobile-fitted Share Card dialog.
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
