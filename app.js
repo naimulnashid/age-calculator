@@ -261,12 +261,42 @@ function sanitizeSegmentedTime(raw, caretPos) {
 }
 
 function wireIsoDateInput(input, onChange) {
-  input.addEventListener('input', () => {
+  input.addEventListener('input', (e) => {
+    const isInsert = !e.inputType || e.inputType.startsWith('insert');
     const pos = input.selectionStart ?? input.value.length;
     const { value, caret } = sanitizeSegmentedDate(input.value, pos);
-    if (input.value !== value) {
-      input.value = value;
-      input.setSelectionRange(caret, caret);
+    let nextValue = value;
+    let selStart = caret;
+    let selEnd = caret;
+
+    if (isInsert) {
+      const parts = nextValue.split('-');
+      if (parts[0].length === 4 && caret === 4) {
+        if (parts.length >= 2) {
+          selStart = 5;
+          selEnd = 5 + parts[1].length;
+        } else {
+          nextValue = `${parts[0]}-`;
+          selStart = 5;
+          selEnd = 5;
+        }
+      } else if (parts.length >= 2 && parts[0].length === 4 && parts[1].length === 2 && caret === 7) {
+        if (parts.length >= 3) {
+          selStart = 8;
+          selEnd = 8 + parts[2].length;
+        } else {
+          nextValue = `${parts[0]}-${parts[1]}-`;
+          selStart = 8;
+          selEnd = 8;
+        }
+      }
+    }
+
+    if (input.value !== nextValue) {
+      input.value = nextValue;
+    }
+    if (selStart !== pos || selEnd !== pos) {
+      input.setSelectionRange(selStart, selEnd);
     }
     onChange();
   });
@@ -302,12 +332,33 @@ function wireIsoDateInput(input, onChange) {
 }
 
 function wireTimeInput(input, onChange) {
-  input.addEventListener('input', () => {
+  input.addEventListener('input', (e) => {
+    const isInsert = !e.inputType || e.inputType.startsWith('insert');
     const pos = input.selectionStart ?? input.value.length;
     const { value, caret } = sanitizeSegmentedTime(input.value, pos);
-    if (input.value !== value) {
-      input.value = value;
-      input.setSelectionRange(caret, caret);
+    let nextValue = value;
+    let selStart = caret;
+    let selEnd = caret;
+
+    if (isInsert) {
+      const parts = nextValue.split(':');
+      if (parts[0].length === 2 && caret === 2) {
+        if (parts.length >= 2) {
+          selStart = 3;
+          selEnd = 3 + parts[1].length;
+        } else {
+          nextValue = `${parts[0]}:`;
+          selStart = 3;
+          selEnd = 3;
+        }
+      }
+    }
+
+    if (input.value !== nextValue) {
+      input.value = nextValue;
+    }
+    if (selStart !== pos || selEnd !== pos) {
+      input.setSelectionRange(selStart, selEnd);
     }
     onChange();
   });
