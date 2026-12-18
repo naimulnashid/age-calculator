@@ -601,7 +601,7 @@ function renderAge({ announce = false } = {}) {
   renderUpcomingBirthdays(result);
   renderFunStats(result);
 
-  document.title = `${result.years}y ${result.months}m ${result.days}d | Age Calculator`;
+  document.title = 'Age Calculator';
   syncUrl();
   updateLiveTimer(isAsOfToday);
 
@@ -888,7 +888,7 @@ function renderCompare({ announce = false } = {}) {
   }
 
   if (activeTab === 'compare') {
-    document.title = `Compare: ${cmp.gapLongText} | Age Calculator`;
+    document.title = 'Age Calculator';
     syncUrl();
   }
 
