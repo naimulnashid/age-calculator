@@ -432,6 +432,8 @@ function wireCalendarPickers() {
    URL Sync
    ========================================================================== */
 function syncUrl() {
+  const currentParams = new URLSearchParams(window.location.search);
+  const urlTheme = currentParams.get('theme');
   const params = new URLSearchParams();
   if (activeTab === 'compare') {
     params.set('tab', 'compare');
@@ -446,6 +448,9 @@ function syncUrl() {
     if (showBirthTime && parseTime24(birthTimeInput.value)) {
       params.set('time', birthTimeInput.value);
     }
+  }
+  if (urlTheme === 'dark' || urlTheme === 'light') {
+    params.set('theme', urlTheme);
   }
   const query = params.toString();
   const nextUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
