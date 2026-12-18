@@ -23,7 +23,6 @@ const STORAGE_CMP_B = 'onyx.agecalc.cmpB.v1';
 const tabButtons = [...document.querySelectorAll('.tab-btn')];
 const panelAge = document.getElementById('panel-age');
 const panelCompare = document.getElementById('panel-compare');
-const btnCopy = document.getElementById('btn-copy');
 const btnTheme = document.getElementById('btn-theme');
 
 // DOM Elements — Age Tab
@@ -154,15 +153,6 @@ function showToast(message) {
       toastEl.hidden = true;
     }
   }, 2400);
-}
-
-async function copyText(text, toastMessage) {
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast(toastMessage);
-  } catch {
-    showToast('Could not copy to clipboard');
-  }
 }
 
 /* ==========================================================================
@@ -1172,19 +1162,6 @@ async function init() {
       }
     });
   }
-
-  // Copy result
-  btnCopy.addEventListener('click', () => {
-    if (activeTab === 'compare' && lastCompareResult) {
-      const text = lastCompareResult.sameDay
-        ? `Both dates fall on ${lastCompareResult.older.toString()} (0 days apart).`
-        : `Age gap between ${lastCompareResult.dobA.toString()} and ${lastCompareResult.dobB.toString()}: ${lastCompareResult.gapLongText} (${lastCompareResult.totalDaysApart.toLocaleString()} days).`;
-      copyText(text, 'Copied age comparison');
-    } else if (lastAgeResult) {
-      const text = `Born ${lastAgeResult.dobISO} (${lastAgeResult.bornWeekday}): ${lastAgeResult.ageLongText} old (${lastAgeResult.totalDays.toLocaleString()} days) as of ${lastAgeResult.asOfISO}.`;
-      copyText(text, 'Copied age result');
-    }
-  });
 
   btnTheme.addEventListener('click', toggleTheme);
 

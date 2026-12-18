@@ -1329,9 +1329,7 @@ h1:focus {
     justify-content: center;
   }
 
-  .tab-btn span,
-  #btn-copy span,
-  .topbar-sep {
+  .tab-btn span {
     display: none;
   }
 
@@ -1340,7 +1338,6 @@ h1:focus {
     flex-shrink: 0;
   }
 
-  .topbar-actions .primary-btn,
   .topbar-actions .icon-btn {
     width: 36px;
     min-block-size: 36px;
