@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Installable PWA support (`manifest.webmanifest`, static app-shell service worker `sw.js`, and `192`/`512`/maskable PNG icons).
+- Native calendar picker buttons inside each ISO `YYYY-MM-DD` date input alongside segmented typing and auto-advance.
+- Live `HH:MM:SS` next-birthday countdown on the score card, pulsing live-clock indicator, and `Sample` first-visit date badge.
+- Proportional 4-marker visual timeline on the **Compare** tab (older birth, younger birth, 2× age milestone, today).
+- Geometric planet glyphs (including ringed Saturn) on **Age on other planets** and smooth scroll + toast preview feedback when clicking any milestone or planetary birthday.
+
 ### Changed
-- Optimized responsive smartphone layout for FHD+ (`1080×2400`, `360–412px` CSS width) screens with `width=device-width, initial-scale=1`, touch-friendly `42–44px` controls, stacked cards and milestone rows, and mobile-fitted Share Card dialog.
+- Defaulted theme to Onyx Light mode across desktop and mobile, and added a subtle top-right teal radial glow to the hero card.
+- Differentiated lower cards: dimmed passed milestones with a teal left accent bar on the next upcoming milestone, and clean hairline dividers on **Upcoming birthdays**.
+- Optimized responsive smartphone layout for FHD+ (`1080×2400`, `360–412px` CSS width) screens with a single-line icon-only top bar, compact 2-up score/estimate grids, and smooth `<dialog>` transitions.
 
 ## [1.0.0] - 2026-12-14
 

@@ -314,11 +314,73 @@ h1:focus {
   display: none;
 }
 
+.field-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .field-label {
   font-size: var(--fs-caption);
   font-weight: 500;
   color: var(--text-dim);
   white-space: nowrap;
+}
+
+.sample-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  background: var(--accent-dim);
+  color: var(--accent-bright);
+  border: 1px solid var(--border-strong);
+  line-height: 1.4;
+}
+
+.sample-pill[hidden] {
+  display: none;
+}
+
+.date-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.native-date-proxy {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.date-picker-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 3px);
+  background: transparent;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.date-picker-btn:hover {
+  color: var(--accent-bright);
+  background: var(--surface-hover);
 }
 
 .onyx-input {
@@ -350,7 +412,8 @@ h1:focus {
 }
 
 .date-input {
-  width: 142px;
+  width: 162px;
+  padding-right: 36px;
 }
 
 .time-input {
@@ -437,6 +500,13 @@ h1:focus {
 /* ==========================================================================
    Hero Card
    ========================================================================== */
+.hero-card {
+  background:
+    radial-gradient(560px circle at 92% 0%, var(--accent-dim), transparent 64%),
+    var(--surface);
+  border-color: var(--border-strong);
+}
+
 .hero-top {
   display: flex;
   flex-wrap: wrap;
@@ -554,11 +624,133 @@ h1:focus {
 }
 
 .progress-fill {
+  position: relative;
   height: 100%;
   width: 0%;
   border-radius: var(--radius-pill);
   background: var(--accent);
   transition: width var(--dur-slow) var(--ease);
+}
+
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--on-accent);
+  opacity: 0.75;
+  transform: translateY(-50%);
+}
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+  animation: onyx-pulse 2.2s ease-in-out infinite;
+}
+
+.live-dot[hidden] {
+  display: none;
+}
+
+@keyframes onyx-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* Compare Visual Timeline */
+.cmp-timeline-block {
+  margin-bottom: var(--space-4);
+}
+
+.cmp-timeline-block[hidden] {
+  display: none;
+}
+
+.cmp-timeline-track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-inset);
+  border: 1px solid var(--border-strong);
+  margin-bottom: var(--space-3);
+}
+
+.cmp-timeline-span {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+}
+
+.cmp-timeline-dot {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 3px solid var(--accent);
+  transform: translate(-50%, -50%);
+  box-shadow: var(--shadow-card);
+}
+
+.cmp-timeline-dot.is-today {
+  border-color: var(--text);
+}
+
+.cmp-timeline-dot.is-double {
+  border-color: var(--series-2);
+}
+
+.cmp-timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cmp-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.cmp-legend-swatch.is-today {
+  background: var(--text);
+}
+
+.cmp-legend-swatch.is-double {
+  background: var(--series-2);
 }
 
 .hero-footer {
@@ -690,6 +882,49 @@ h1:focus {
 .list-row-btn.is-active {
   background: var(--accent-dim);
   border-color: var(--accent);
+}
+
+/* Milestones: softly dim passed rows, highlight next upcoming milestone */
+#milestones-list .list-row-btn.is-passed {
+  opacity: 0.68;
+}
+
+#milestones-list .list-row-btn.is-passed:hover {
+  opacity: 1;
+}
+
+#milestones-list .list-row-btn.is-next {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-dim);
+  border-color: var(--border-strong);
+  border-left-color: var(--accent);
+}
+
+/* Upcoming birthdays: lighter hairline divider list instead of heavy boxes */
+#upcoming-list {
+  gap: 0;
+}
+
+#upcoming-list .list-row-btn {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  min-block-size: 46px;
+}
+
+#upcoming-list li:last-child .list-row-btn {
+  border-bottom: 0;
+}
+
+#upcoming-list .list-row-btn:hover {
+  background: var(--surface-hover);
+  border-radius: var(--radius-sm);
+}
+
+#upcoming-list .list-row-btn.is-active {
+  background: var(--accent-dim);
+  border-radius: var(--radius-sm);
 }
 
 .row-primary {
@@ -835,9 +1070,18 @@ h1:focus {
 
 .planet-name-group {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-2);
   min-width: 0;
+}
+
+.planet-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .planet-orbit {
@@ -906,11 +1150,45 @@ h1:focus {
   border-radius: var(--radius);
   box-shadow: var(--shadow-pop);
   overflow: auto;
+  opacity: 0;
+  transform: translateY(8px) scale(0.985);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    overlay var(--dur) var(--ease) allow-discrete,
+    display var(--dur) var(--ease) allow-discrete;
+}
+
+.onyx-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .onyx-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
 }
 
 .onyx-dialog::backdrop {
   background: var(--scrim);
   backdrop-filter: blur(4px);
+  opacity: 0;
+  transition:
+    opacity var(--dur) var(--ease),
+    overlay var(--dur) var(--ease) allow-discrete,
+    display var(--dur) var(--ease) allow-discrete;
+}
+
+.onyx-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .onyx-dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .dialog-head {
@@ -1105,6 +1383,10 @@ h1:focus {
     width: 100%;
   }
 
+  .date-input-wrap {
+    width: 100%;
+  }
+
   .date-input,
   .time-input {
     width: 100%;
@@ -1255,18 +1537,27 @@ h1:focus {
     display: none;
   }
 
+  .planet-glyph {
+    width: 16px;
+    height: 16px;
+  }
+
+  .planet-name-group {
+    gap: 6px;
+  }
+
   .planet-list-header {
-    grid-template-columns: minmax(72px, 1fr) 104px 66px;
+    grid-template-columns: minmax(92px, 1fr) 96px 64px;
     gap: 6px;
     padding: 0 var(--space-2) var(--space-2);
   }
 
   .planet-list-header .onyx-label {
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
   }
 
   .planet-row-btn {
-    grid-template-columns: minmax(72px, 1fr) 104px 66px;
+    grid-template-columns: minmax(92px, 1fr) 96px 64px;
     gap: 6px;
     padding: 6px var(--space-2);
   }

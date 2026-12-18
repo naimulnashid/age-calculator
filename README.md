@@ -21,15 +21,15 @@ A fast, local-only chronological age calculator built on location-agnostic `Temp
 ## Features
 
 - **Exact chronological age & live clock:** Computes exact years, months, and days with leap-year (`Feb 29`) handling, plus live-ticking total days, weeks, hours, minutes, and seconds when *As of* is set to today.
-- **ISO `YYYY-MM-DD` date inputs & optional 24-hour birth time:** Digits-only inputs with auto-hyphens and click-to-select segments, plus an editable *As of* date to preview your age on any past or future date.
-- **Milestones & upcoming birthdays:** 10 clickable round-number milestones (`1,000`–`25,000` days, `100,000` hours, `500M` / `1B` / `2B` seconds) paired with your next 10 birthday weekdays; clicking any row previews your age on that date.
+- **ISO `YYYY-MM-DD` date inputs, calendar picker & optional 24-hour birth time:** Digits-only segmented inputs with auto-hyphens and auto-advance, plus a one-tap calendar picker icon inside each field and an editable *As of* date.
+- **Milestones & upcoming birthdays:** 10 clickable round-number milestones (`1,000`–`25,000` days, `100,000` hours, `500M` / `1B` / `2B` seconds) with the next upcoming milestone highlighted, paired with your next 10 birthday weekdays; clicking any row smoothly previews that date.
 - **Life estimates & planetary ages:**
   - **Age-bracketed heartbeats & breaths** integrated piecewise across 6 clinical resting life stages (`0–1y`, `1–3y`, `3–6y`, `6–12y`, `12–18y`, `18+`), ticking live.
   - **World life expectancy progress** against the UN World Population Prospects 2024 (`73.8` years, 2026 global average).
   - **Generation classification** with exact birth-year range.
-  - **Age on 7 other planets** (Mercury through Neptune using NASA sidereal orbital periods) with clickable next planetary birthday dates.
-- **Compare ages tab:** Exact age gap between two people, total days apart, and the date of the **2× age milestone**.
-- **Client-side shareable photo card:** Enter an optional name, pick `Square (1:1)`, `Wide (16:9)`, or `Story (9:16)` in Dark or Light theme, and download a high-res PNG, copy the image to clipboard, or share via the native Web Share API.
+  - **Age on 7 other planets** (Mercury through Neptune with geometric planet glyphs and NASA sidereal orbital periods) with clickable next planetary birthday dates.
+- **Compare ages tab:** Exact age gap between two people, total days apart, proportional 4-point visual timeline, and the **2× age milestone**.
+- **Installable PWA & shareable photo card:** Includes a Web App Manifest (`manifest.webmanifest`) and lightweight app-shell service worker (`sw.js`) for offline use, plus a client-side Canvas photo card (`Square 1:1`, `Wide 16:9`, `Story 9:16` in Light & Dark themes) with optional name, PNG download, clipboard copy, and native Web Share.
 - **Zero runtime dependencies:** Plain HTML, CSS (`onyx.css` with `data-accent="teal"`), and vanilla ES modules.
 
 ## Installation and getting started

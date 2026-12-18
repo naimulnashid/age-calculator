@@ -16,7 +16,7 @@ jobs:
           node-version: "24"
       - name: Verify required static files exist
         run: |
-          for f in index.html onyx.css styles.css age.js app.js card.js icon.svg favicon.ico; do
+          for f in index.html onyx.css styles.css age.js app.js card.js icon.svg favicon.ico manifest.webmanifest sw.js icons/icon-192.png icons/icon-512.png icons/icon-512-maskable.png; do
             test -f "$f" || { echo "Missing $f"; exit 1; }
           done
       - name: Run age calculation engine tests

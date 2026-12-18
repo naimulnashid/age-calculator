@@ -49,6 +49,9 @@ const yearProgress = document.getElementById('year-progress');
 const yearProgressFill = document.getElementById('year-progress-fill');
 const heroMeta = document.getElementById('hero-meta');
 const heroLiveStatus = document.getElementById('hero-live-status');
+const heroLiveDot = document.getElementById('hero-live-dot');
+const sampleDobPill = document.getElementById('sample-dob-pill');
+const ageHeroCard = panelAge.querySelector('.hero-card');
 
 const statDays = document.getElementById('stat-days');
 const statDaysSub = document.getElementById('stat-days-sub');
@@ -86,6 +89,10 @@ const compareSummary = document.getElementById('compare-summary');
 const compareHeroNum = document.getElementById('compare-hero-num');
 const compareHeroSub = document.getElementById('compare-hero-sub');
 const compareDoubleMeta = document.getElementById('compare-double-meta');
+const compareTimeline = document.getElementById('compare-timeline');
+const compareTimelineTrack = document.getElementById('compare-timeline-track');
+const compareTimelineSpan = document.getElementById('compare-timeline-span');
+const compareTimelineLegend = document.getElementById('compare-timeline-legend');
 const cmpStatDays = document.getElementById('cmp-stat-days');
 const cmpStatDaysSub = document.getElementById('cmp-stat-days-sub');
 const cmpStatA = document.getElementById('cmp-stat-a');
@@ -116,8 +123,9 @@ let lastCompareResult = null;
 let liveTimer = null;
 let toastTimer = null;
 let cardFormat = 'square';
-let cardTheme = 'dark';
+let cardTheme = 'light';
 let cardDirty = false;
+let isSampleDob = false;
 
 /* ==========================================================================
    Toast & Clipboard
@@ -389,6 +397,48 @@ function wireTimeInput(input, onChange) {
 }
 
 /* ==========================================================================
+   Native Calendar Picker Proxy Wiring
+   ========================================================================== */
+function wireCalendarPickers() {
+  document.querySelectorAll('.date-picker-btn').forEach((btn) => {
+    const targetId = btn.dataset.for;
+    const textInput = document.getElementById(targetId);
+    const proxy = document.querySelector(`.native-date-proxy[data-for="${targetId}"]`);
+    if (!textInput || !proxy) return;
+
+    btn.addEventListener('click', () => {
+      if (parseISODate(textInput.value)) {
+        proxy.value = textInput.value;
+      }
+      if (typeof proxy.showPicker === 'function') {
+        try {
+          proxy.showPicker();
+          return;
+        } catch {
+          // Fallback below
+        }
+      }
+      proxy.focus();
+      proxy.click();
+    });
+
+    proxy.addEventListener('change', () => {
+      if (!proxy.value) return;
+      textInput.value = proxy.value;
+      if (targetId === 'dob-input') {
+        isSampleDob = false;
+        sampleDobPill.hidden = true;
+      }
+      if (targetId === 'dob-input' || targetId === 'asof-input') {
+        renderAge({ announce: true });
+      } else {
+        renderCompare({ announce: true });
+      }
+    });
+  });
+}
+
+/* ==========================================================================
    URL Sync
    ========================================================================== */
 function syncUrl() {
@@ -500,7 +550,7 @@ function renderAge({ announce = false } = {}) {
   const yLabel = result.years === 1 ? 'year' : 'years';
   heroMonthsDays.textContent = `${yLabel} · ${result.months} ${mLabel}, ${result.days} ${dLabel}`;
 
-  // Progress meter
+  // Progress meter (focused on Year Progress so Next Birthday card isn't duplicated)
   meterPrevLabel.textContent = `Last birthday · ${result.prevBirthday.toString()}`;
   meterNextLabel.textContent = `Next birthday · ${result.nextBirthdayISO}`;
   if (result.isBirthdayToday) {
@@ -508,8 +558,7 @@ function renderAge({ announce = false } = {}) {
       ? `Turns ${result.turningAge} today (observed on 28 Feb)`
       : `Turns ${result.turningAge} today`;
   } else {
-    const dayWord = result.daysUntilNext === 1 ? 'day' : 'days';
-    meterCenterLabel.textContent = `${result.daysUntilNext} ${dayWord} until turning ${result.turningAge} · ${Math.round(result.yearProgressPct)}% of year`;
+    meterCenterLabel.textContent = `${Math.round(result.yearProgressPct)}% through age ${result.years}`;
   }
 
   const pct = Math.round(result.yearProgressPct);
@@ -517,6 +566,7 @@ function renderAge({ announce = false } = {}) {
   yearProgressFill.style.width = `${result.yearProgressPct.toFixed(1)}%`;
 
   heroMeta.textContent = `${result.leapDaysLived} leap ${result.leapDaysLived === 1 ? 'day' : 'days'} lived · Day ${result.dayOfYear} of ${result.daysInBirthYear}`;
+  heroLiveDot.hidden = !isAsOfToday;
   heroLiveStatus.textContent = isAsOfToday
     ? `Live · ${nowZdt.toPlainTime().toString({ smallestUnit: 'second' })}`
     : `Snapshot · ${result.asOfISO}`;
@@ -535,7 +585,12 @@ function renderAge({ announce = false } = {}) {
   } else {
     statNextDays.textContent = result.daysUntilNext.toLocaleString();
     statNextUnit.textContent = result.daysUntilNext === 1 ? 'day' : 'days';
-    statNextSub.textContent = `Turns ${result.turningAge} on ${formatWordedDate(result.nextBirthday, { shortMonth: true })}`;
+    if (isAsOfToday && nowZdt) {
+      const remClock = formatCountdownClock(result.nextBirthday, nowZdt);
+      statNextSub.textContent = `${remClock} · Turns ${result.turningAge} (${formatWordedDate(result.nextBirthday, { shortMonth: true, includeWeekday: false })})`;
+    } else {
+      statNextSub.textContent = `Turns ${result.turningAge} on ${formatWordedDate(result.nextBirthday, { shortMonth: true })}`;
+    }
   }
 
   // Today chip active state
@@ -555,17 +610,46 @@ function renderAge({ announce = false } = {}) {
   }
 }
 
+function formatCountdownClock(nextBirthdayDate, nowZdt) {
+  const targetZdt = nextBirthdayDate.toZonedDateTime({
+    timeZone: nowZdt.timeZoneId,
+    plainTime: Temporal.PlainTime.from({ hour: 0, minute: 0 }),
+  });
+  const diffNs = targetZdt.epochNanoseconds - nowZdt.epochNanoseconds;
+  const totalSec = diffNs > 0n ? Number(diffNs / 1_000_000_000n) : 0;
+  const remSec = totalSec % 86400;
+  const hh = String(Math.floor(remSec / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((remSec % 3600) / 60)).padStart(2, '0');
+  const ss = String(remSec % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function previewSnapshotDate(isoDate, label) {
+  asOfInput.value = isoDate;
+  renderAge({ announce: true });
+  if (ageHeroCard) {
+    ageHeroCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  showToast(`Previewing ${isoDate} (${label}) · Tap Today to reset`);
+}
+
 function renderMilestones(result, isAsOfToday) {
   milestonesList.innerHTML = '';
   const passedCount = result.milestones.filter((m) => m.passed || m.isToday).length;
   milestonesStat.textContent = `${passedCount} of ${result.milestones.length} reached`;
 
+  let nextMarked = false;
   const frag = document.createDocumentFragment();
   for (const m of result.milestones) {
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'list-row-btn';
+    if (m.passed) btn.classList.add('is-passed');
+    if (!m.passed && !m.isToday && !nextMarked) {
+      btn.classList.add('is-next');
+      nextMarked = true;
+    }
     if (m.isoDate === result.asOfISO) btn.classList.add('is-active');
 
     const pill = formatDeltaPill(m.daysDelta, isAsOfToday);
@@ -576,8 +660,7 @@ function renderMilestones(result, isAsOfToday) {
     `;
     btn.title = `Preview age on ${m.isoDate} (${m.weekday})`;
     btn.addEventListener('click', () => {
-      asOfInput.value = m.isoDate;
-      renderAge({ announce: true });
+      previewSnapshotDate(m.isoDate, m.label);
     });
     li.appendChild(btn);
     frag.appendChild(li);
@@ -603,14 +686,23 @@ function renderUpcomingBirthdays(result) {
     `;
     btn.title = `Preview age on ${b.isoDate} (${b.weekday})`;
     btn.addEventListener('click', () => {
-      asOfInput.value = b.isoDate;
-      renderAge({ announce: true });
+      previewSnapshotDate(b.isoDate, `Age ${b.age}`);
     });
     li.appendChild(btn);
     frag.appendChild(li);
   }
   upcomingList.appendChild(frag);
 }
+
+const PLANET_GLYPHS = {
+  Mercury: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="var(--series-other)"/></svg>',
+  Venus: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="var(--series-2)"/></svg>',
+  Mars: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="var(--series-6)"/></svg>',
+  Jupiter: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="var(--series-2)" opacity="0.85"/><line x1="2.2" y1="6.8" x2="13.8" y2="6.8" stroke="var(--surface)" stroke-width="1.2"/><line x1="2.5" y1="9.6" x2="13.5" y2="9.6" stroke="var(--surface)" stroke-width="1.1"/></svg>',
+  Saturn: '<svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><ellipse cx="9" cy="8.5" rx="8" ry="2.6" fill="none" stroke="var(--series-2)" stroke-width="1.35" transform="rotate(-18 9 8.5)"/><circle cx="9" cy="8.5" r="4.2" fill="var(--series-2)"/></svg>',
+  Uranus: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="var(--series-5)"/></svg>',
+  Neptune: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="var(--series-1)"/></svg>',
+};
 
 function formatCompactBig(n) {
   if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)}B`;
@@ -647,8 +739,10 @@ function renderFunStats(result) {
     if (p.nextBirthdayISO === result.asOfISO) btn.classList.add('is-active');
 
     const ageStr = p.age >= 10 ? p.age.toFixed(1) : p.age.toFixed(2);
+    const glyph = PLANET_GLYPHS[p.name] || '';
     btn.innerHTML = `
       <span class="planet-name-group">
+        <span class="planet-glyph">${glyph}</span>
         <span class="row-primary">${p.name}</span>
         <span class="planet-orbit">${p.orbitLabel}</span>
       </span>
@@ -657,8 +751,7 @@ function renderFunStats(result) {
     `;
     btn.title = `Next ${p.name} birthday (#${p.nextOrbitNumber}): ${p.nextBirthdayISO} (${p.nextBirthdayWeekday}). Click to preview.`;
     btn.addEventListener('click', () => {
-      asOfInput.value = p.nextBirthdayISO;
-      renderAge({ announce: true });
+      previewSnapshotDate(p.nextBirthdayISO, `${p.name} birthday #${p.nextOrbitNumber}`);
     });
     li.appendChild(btn);
     frag.appendChild(li);
@@ -701,6 +794,10 @@ function updateLiveTimer(shouldTick) {
     statHeartbeatsSub.innerHTML = `<span class="mobile-hide">${hb.total.toLocaleString()} beats · </span>avg ${hb.weightedAvgPerMin.toFixed(1)} bpm`;
     statBreaths.textContent = formatCompactBig(br.total);
     statBreathsSub.innerHTML = `<span class="mobile-hide">${br.total.toLocaleString()} breaths · </span>avg ${br.weightedAvgPerMin.toFixed(1)}/min`;
+    if (!lastAgeResult.isBirthdayToday) {
+      const remClock = formatCountdownClock(lastAgeResult.nextBirthday, nowZdt);
+      statNextSub.textContent = `${remClock} · Turns ${lastAgeResult.turningAge} (${formatWordedDate(lastAgeResult.nextBirthday, { shortMonth: true, includeWeekday: false })})`;
+    }
   }, 1000);
 }
 
@@ -769,6 +866,8 @@ function renderCompare({ announce = false } = {}) {
     compareDoubleMeta.textContent = `2× age milestone: ${cmp.olderLabel} ${verb} twice ${cmp.youngerLabel}’s age on ${formatWordedDate(cmp.doubleAgeDate)} (${cmp.doubleAgeISO}).`;
   }
 
+  renderCompareTimeline(cmp, today);
+
   cmpStatDays.textContent = cmp.totalDaysApart.toLocaleString();
   cmpStatDaysSub.textContent = `${cmp.totalWeeksApart.toLocaleString()} weeks, ${cmp.remWeekDaysApart} ${cmp.remWeekDaysApart === 1 ? 'day' : 'days'}`;
 
@@ -796,6 +895,48 @@ function renderCompare({ announce = false } = {}) {
   if (announce) {
     liveAnnouncer.textContent = `Age difference: ${cmp.gapLongText}.`;
   }
+}
+
+function renderCompareTimeline(cmp, today) {
+  if (cmp.sameDay || !cmp.doubleAgeDate) {
+    compareTimeline.hidden = true;
+    return;
+  }
+  compareTimeline.hidden = false;
+
+  const points = [
+    { label: cmp.olderLabel, date: cmp.older, kind: 'birth' },
+    { label: cmp.youngerLabel, date: cmp.younger, kind: 'birth' },
+    { label: '2× age', date: cmp.doubleAgeDate, kind: 'double' },
+    { label: 'Today', date: today, kind: 'today' },
+  ].sort((a, b) => Temporal.PlainDate.compare(a.date, b.date));
+
+  const minDate = points[0].date;
+  const maxDate = points[points.length - 1].date;
+  const totalSpan = Math.max(1, minDate.until(maxDate, { largestUnit: 'day' }).days);
+  const pctOf = (d) => (minDate.until(d, { largestUnit: 'day' }).days / totalSpan) * 100;
+
+  const olderPct = pctOf(cmp.older);
+  const youngerPct = pctOf(cmp.younger);
+  compareTimelineSpan.style.left = `${olderPct.toFixed(2)}%`;
+  compareTimelineSpan.style.width = `${Math.max(1.5, youngerPct - olderPct).toFixed(2)}%`;
+
+  // Clear old dots
+  compareTimelineTrack.querySelectorAll('.cmp-timeline-dot').forEach((n) => n.remove());
+  for (const pt of points) {
+    const dot = document.createElement('span');
+    dot.className = `cmp-timeline-dot${pt.kind === 'today' ? ' is-today' : pt.kind === 'double' ? ' is-double' : ''}`;
+    dot.style.left = `${pctOf(pt.date).toFixed(2)}%`;
+    dot.title = `${pt.label}: ${pt.date.toString()}`;
+    compareTimelineTrack.appendChild(dot);
+  }
+
+  compareTimelineLegend.innerHTML = points
+    .map((pt) => {
+      const swatchCls = pt.kind === 'today' ? ' is-today' : pt.kind === 'double' ? ' is-double' : '';
+      return `<span class="cmp-legend-item"><span class="cmp-legend-swatch${swatchCls}" aria-hidden="true"></span><span>${pt.label} · ${pt.date.toString()}</span></span>`;
+    })
+    .join('');
 }
 
 /* ==========================================================================
@@ -953,6 +1094,10 @@ async function init() {
     // Ignore
   }
 
+  const hasSavedOrUrlDob = Boolean(parseISODate(urlDob) || parseISODate(savedDob));
+  isSampleDob = !hasSavedOrUrlDob;
+  sampleDobPill.hidden = !isSampleDob;
+
   dobInput.value = parseISODate(urlDob) ? urlDob : parseISODate(savedDob) ? savedDob : '1998-09-09';
   asOfInput.value = parseISODate(urlAsOf) ? urlAsOf : todayIso;
 
@@ -967,12 +1112,26 @@ async function init() {
   cmpAInput.value = parseISODate(urlA) ? urlA : parseISODate(savedA) ? savedA : '1995-05-10';
   cmpBInput.value = parseISODate(urlB) ? urlB : parseISODate(savedB) ? savedB : '1999-11-22';
 
-  // Wire inputs
-  wireIsoDateInput(dobInput, () => renderAge());
+  // Wire inputs & native calendar picker buttons
+  wireIsoDateInput(dobInput, () => {
+    if (isSampleDob) {
+      isSampleDob = false;
+      sampleDobPill.hidden = true;
+    }
+    renderAge();
+  });
   wireIsoDateInput(asOfInput, () => renderAge());
   wireTimeInput(birthTimeInput, () => renderAge());
   wireIsoDateInput(cmpAInput, () => renderCompare());
   wireIsoDateInput(cmpBInput, () => renderCompare());
+  wireCalendarPickers();
+
+  // Register lightweight PWA service worker
+  if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Ignore registration failure in restricted contexts
+    });
+  }
 
   btnToday.addEventListener('click', () => {
     asOfInput.value = todayPlainDate().toString();

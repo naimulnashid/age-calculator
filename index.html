@@ -8,6 +8,8 @@
   <meta name="description" content="Calculate exact chronological age, live time units, next-birthday countdown, life milestones, and age differences locally in your browser.">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>Age Calculator</title>
   <script>
     (function(){
@@ -133,32 +135,57 @@
           <form class="picker-controls" id="age-form" novalidate>
             <div class="input-group">
               <div class="field">
-                <label for="dob-input" class="field-label">Date of birth</label>
-                <input
-                  type="text"
-                  id="dob-input"
-                  name="dob"
-                  class="onyx-input date-input"
-                  inputmode="numeric"
-                  maxlength="10"
-                  placeholder="YYYY-MM-DD"
-                  autocomplete="bday"
-                  spellcheck="false"
-                >
+                <div class="field-label-row">
+                  <label for="dob-input" class="field-label">Date of birth</label>
+                  <span class="sample-pill" id="sample-dob-pill" hidden>Sample</span>
+                </div>
+                <div class="date-input-wrap">
+                  <input
+                    type="text"
+                    id="dob-input"
+                    name="dob"
+                    class="onyx-input date-input"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="YYYY-MM-DD"
+                    autocomplete="bday"
+                    spellcheck="false"
+                  >
+                  <input type="date" class="native-date-proxy" data-for="dob-input" tabindex="-1" aria-hidden="true">
+                  <button type="button" class="date-picker-btn" data-for="dob-input" aria-label="Choose date of birth from calendar" title="Pick from calendar">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <div class="field">
                 <label for="asof-input" class="field-label">As of</label>
-                <input
-                  type="text"
-                  id="asof-input"
-                  name="asof"
-                  class="onyx-input date-input"
-                  inputmode="numeric"
-                  maxlength="10"
-                  placeholder="YYYY-MM-DD"
-                  spellcheck="false"
-                >
+                <div class="date-input-wrap">
+                  <input
+                    type="text"
+                    id="asof-input"
+                    name="asof"
+                    class="onyx-input date-input"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="YYYY-MM-DD"
+                    spellcheck="false"
+                  >
+                  <input type="date" class="native-date-proxy" data-for="asof-input" tabindex="-1" aria-hidden="true">
+                  <button type="button" class="date-picker-btn" data-for="asof-input" aria-label="Choose as-of date from calendar" title="Pick from calendar">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <div class="field" id="birthtime-field" hidden>
@@ -224,7 +251,10 @@
         <div class="hero-footer">
           <span class="hero-meta" id="hero-meta">7 leap days lived · Day 252 of 365</span>
           <div class="hero-footer-actions">
-            <span class="hero-meta hero-meta-right" id="hero-live-status">Live clock</span>
+            <span class="hero-meta hero-meta-right live-status">
+              <span class="live-dot" id="hero-live-dot" aria-hidden="true"></span>
+              <span id="hero-live-status">Live clock</span>
+            </span>
             <button type="button" class="secondary-btn" id="btn-open-card">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -408,30 +438,52 @@
             <div class="input-group">
               <div class="field">
                 <label for="cmp-a-input" class="field-label">Person A</label>
-                <input
-                  type="text"
-                  id="cmp-a-input"
-                  name="dobA"
-                  class="onyx-input date-input"
-                  inputmode="numeric"
-                  maxlength="10"
-                  placeholder="YYYY-MM-DD"
-                  spellcheck="false"
-                >
+                <div class="date-input-wrap">
+                  <input
+                    type="text"
+                    id="cmp-a-input"
+                    name="dobA"
+                    class="onyx-input date-input"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="YYYY-MM-DD"
+                    spellcheck="false"
+                  >
+                  <input type="date" class="native-date-proxy" data-for="cmp-a-input" tabindex="-1" aria-hidden="true">
+                  <button type="button" class="date-picker-btn" data-for="cmp-a-input" aria-label="Choose Person A date from calendar" title="Pick from calendar">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               <div class="field">
                 <label for="cmp-b-input" class="field-label">Person B</label>
-                <input
-                  type="text"
-                  id="cmp-b-input"
-                  name="dobB"
-                  class="onyx-input date-input"
-                  inputmode="numeric"
-                  maxlength="10"
-                  placeholder="YYYY-MM-DD"
-                  spellcheck="false"
-                >
+                <div class="date-input-wrap">
+                  <input
+                    type="text"
+                    id="cmp-b-input"
+                    name="dobB"
+                    class="onyx-input date-input"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="YYYY-MM-DD"
+                    spellcheck="false"
+                  >
+                  <input type="date" class="native-date-proxy" data-for="cmp-b-input" tabindex="-1" aria-hidden="true">
+                  <button type="button" class="date-picker-btn" data-for="cmp-b-input" aria-label="Choose Person B date from calendar" title="Pick from calendar">
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -465,6 +517,13 @@
             <div class="onyx-hero hero-years" id="compare-hero-num">4</div>
             <div class="hero-sub" id="compare-hero-sub">years · 6 months, 12 days apart</div>
           </div>
+        </div>
+
+        <div class="cmp-timeline-block" id="compare-timeline" hidden>
+          <div class="cmp-timeline-track" id="compare-timeline-track" aria-hidden="true">
+            <div class="cmp-timeline-span" id="compare-timeline-span"></div>
+          </div>
+          <div class="cmp-timeline-legend" id="compare-timeline-legend"></div>
         </div>
 
         <div class="hero-footer">
@@ -568,8 +627,8 @@
         <div class="control-group">
           <span class="onyx-label">Card theme</span>
           <div class="control-chips" id="card-theme-group" role="group" aria-label="Card theme">
-            <button type="button" class="chip-btn is-active" data-card-theme="dark" aria-pressed="true">Dark</button>
-            <button type="button" class="chip-btn" data-card-theme="light" aria-pressed="false">Light</button>
+            <button type="button" class="chip-btn" data-card-theme="dark" aria-pressed="false">Dark</button>
+            <button type="button" class="chip-btn is-active" data-card-theme="light" aria-pressed="true">Light</button>
           </div>
         </div>
 
