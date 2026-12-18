@@ -53,7 +53,7 @@ No configuration needed.
 1. Enter a **Date of birth** in `YYYY-MM-DD` format (and optionally toggle **Birth time** for 24-hour precision or change **As of** to inspect any past/future date).
 2. Click any row in **Milestones**, **Upcoming birthdays**, or **Age on other planets** to preview your age on that date, then click **Today** to return to the live clock.
 3. Switch to the **Compare** tab in the top bar to compare two dates of birth and find the exact **2× age milestone**.
-4. Click **Share result** in the hero card to customize and download, copy, or share a PNG photo card.
+4. Click **Share result** in the top bar to customize and download, copy, or share a PNG photo card.
 5. Deep-link directly via URL parameters, e.g. `?dob=1998-09-09&asof=2026-01-25` or `?tab=compare&a=1995-05-10&b=1999-11-22`.
 
 ## Tech stack and architecture
