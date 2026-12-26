@@ -82,7 +82,7 @@ For vulnerability reporting and scope, see [SECURITY.md](SECURITY.md).
 Run commands from the repository root (`age-calculator/`) in PowerShell or bash (Node.js 24+ for `--harmony-temporal`):
 
 ```bash
-node --harmony-temporal -e "import('./age.js').then(({parseISODate, calculateAge}) => { const r = calculateAge(parseISODate('1998-09-09'), parseISODate('2026-12-14')); console.log(r.years + 'y', r.totalDays + 'd', r.milestones.length + ' milestones'); })"
+node --harmony-temporal --test "tests/*.test.mjs"
 ```
 
 ## Contributing, license and support
